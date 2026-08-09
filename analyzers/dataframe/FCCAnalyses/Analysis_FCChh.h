@@ -14,6 +14,7 @@
 #include "podio/ObjectID.h"
 
 #include <iostream>
+#include <vector>
 
 namespace AnalysisFCChh {
 
@@ -484,6 +485,19 @@ ROOT::VecOps::RVec<T> get(const ROOT::VecOps::RVec<int> &index,
   }
   return result;
 }
+
+ROOT::VecOps::RVec<int>
+tag_match(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> all_jets,
+          ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> tagged_jets);
+
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
+select_sort_jets(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> jets,
+                 float pt_min, float eta_max);
+
+std::vector<std::vector<int>>
+getJetConstituentIndices(
+    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> jets,
+    ROOT::VecOps::RVec<podio::ObjectID> jet_particles);
 
 } // namespace AnalysisFCChh
 

@@ -63,6 +63,23 @@ Vec_i jetTruthFinder(std::vector<std::vector<int>> constituents, Vec_rp reco, Ve
 }
 
 
+float safeAt(const ROOT::VecOps::RVec<float>& vec, unsigned int n) {
+    return (n < vec.size()) ? vec[n] : -999.;
+}
+
+
+float nthTaggedVal(Vec_f val, Vec_i tag, unsigned int n) {
+    unsigned int found = 0;
+    for (size_t i = 0; i < val.size() && i < tag.size(); ++i) {
+        if (tag[i]) {
+            if (found == n) return val[i];
+            ++found;
+        }
+    }
+    return -999.;
+}
+
+
 }}
 
 #endif

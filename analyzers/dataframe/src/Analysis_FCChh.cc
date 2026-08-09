@@ -1,6 +1,6 @@
 #include "FCCAnalyses/Analysis_FCChh.h"
 // #include "FCCAnalyses/lester_mt2_bisect.h"
-
+#include "FCCAnalyses/ReconstructedParticle.h"
 #include <iostream>
 
 using namespace AnalysisFCChh;
@@ -3575,3 +3575,49 @@ ROOT::VecOps::RVec<int> AnalysisFCChh::find_truth_to_reco_matches_indices(
 // 	return out_vector;
 
 // }
+
+//flags each jet in jets as tagged (1) or not (0), based on whether it also appears in a b-tagged subset like bjets_medium.
+ROOT::VecOps::RVec<int>
+AnalysisFCChh::tag_match(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> all_jets,
+          ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> tagged_jets) {
+  ROOT::VecOps::RVec<int> flags(all_jets.size(), 0);
+  for (size_t i = 0; i < all_jets.size(); ++i) {
+    for (const auto& tj : tagged_jets) {
+      if (all_jets[i].energy == tj.energy &&
+          all_jets[i].momentum.x == tj.momentum.x &&
+          all_jets[i].momentum.y == tj.momentum.y &&
+          all_jets[i].momentum.z == tj.momentum.z) {
+        flags[i] = 1;
+        break;
+      }
+    }
+  }
+  return flags;
+}
+
+//applies pt cut, eta cut, and pT-sorting to a jet collection in one call.
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
+AnalysisFCChh::select_sort_jets(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> jets,
+                 float pt_min, float eta_max) {
+  auto selpt  = FCCAnalyses::ReconstructedParticle::sel_pt(pt_min)(jets);
+  auto seleta = FCCAnalyses::ReconstructedParticle::sel_eta(eta_max)(selpt);
+  return SortParticleCollection(seleta);
+}
+
+//builds the per-jet list of constituent particle indices that
+//jetTruthFinder needs, from the native Jet collection
+
+std::vector<std::vector<int>>
+AnalysisFCChh::getJetConstituentIndices(
+    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> jets,
+    ROOT::VecOps::RVec<podio::ObjectID> jet_particles) {
+  std::vector<std::vector<int>> result;
+  for (const auto& jet : jets) {
+    std::vector<int> indices;
+    for (unsigned i = jet.particles_begin; i < jet.particles_end; ++i) {
+      indices.push_back(jet_particles.at(i).index);
+    }
+    result.push_back(indices);
+  }
+  return result;
+}
